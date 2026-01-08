@@ -1,0 +1,8 @@
+name: OfflinePlayerChecker
+version: '1.0'
+main: me.evil.opc.OPC
+api-version: '1.18'
+prefix: OPC
+authors: [ SynicallyEvil ]
+description: Plugin to check if players are using real or cracked accounts
+softdepend: [PlaceholderAPI]
