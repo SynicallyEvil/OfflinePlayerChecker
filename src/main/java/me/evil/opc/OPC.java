@@ -12,7 +12,6 @@ public final class OPC extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
-        saveDefaultConfig();
 
         cache = new PlayerCache();
 
