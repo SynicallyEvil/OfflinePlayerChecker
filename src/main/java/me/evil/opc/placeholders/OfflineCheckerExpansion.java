@@ -8,6 +8,7 @@ import org.bukkit.OfflinePlayer;
 public class OfflineCheckerExpansion extends PlaceholderExpansion {
 
     private final OPC plugin;
+    private boolean valid = false;
 
     public OfflineCheckerExpansion(OPC plugin) {
         this.plugin = plugin;
@@ -22,7 +23,10 @@ public class OfflineCheckerExpansion extends PlaceholderExpansion {
 
         if (MojangAPI.isBedrockUsername(username)) return "false";
 
-        boolean valid = MojangAPI.isValidJavaPlayer(username);
+        plugin.getResolver().resolveAsync(username, result -> {
+            this.valid = result;
+        });
+
         plugin.getCache().put(username, valid);
 
         return String.valueOf(valid);

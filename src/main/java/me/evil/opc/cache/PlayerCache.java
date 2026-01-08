@@ -1,20 +1,22 @@
 package me.evil.opc.cache;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerCache {
 
-    private final Map<String, CacheEntry> cache = new HashMap<>();
+    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
 
-    public Boolean get(String username) {
-        CacheEntry entry = cache.get(username.toLowerCase());
+
+    public Boolean get(String name) {
+        CacheEntry entry = cache.get(name.toLowerCase());
         if (entry == null) return null;
+
         return entry.valid;
     }
 
-    public void put(String username, boolean valid) {
-        cache.put(username.toLowerCase(), new CacheEntry(valid));
+    public void put(String name, boolean valid) {
+        cache.put(name.toLowerCase(), new CacheEntry(valid));
     }
 
     private static class CacheEntry {
