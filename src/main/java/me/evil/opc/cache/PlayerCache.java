@@ -1,31 +1,23 @@
 package me.evil.opc.cache;
 
+import me.evil.opc.api.ResolveState;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerCache {
 
-    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, ResolveState> cache = new ConcurrentHashMap<>();
 
-
-    public Boolean get(String name) {
-        CacheEntry entry = cache.get(name.toLowerCase());
-        if (entry == null) return null;
-
-        return entry.valid;
+    public ResolveState get(String name) {
+        return cache.get(name.toLowerCase());
     }
 
-    public void put(String name, boolean valid) {
-        cache.put(name.toLowerCase(), new CacheEntry(valid));
+    public void put(String name, ResolveState state) {
+        cache.put(name.toLowerCase(), state);
     }
 
-    private static class CacheEntry {
-        boolean valid;
-        long timestamp;
-
-        CacheEntry(boolean valid) {
-            this.valid = valid;
-            this.timestamp = System.currentTimeMillis();
-        }
+    public boolean markPendingIfAbsent(String name) {
+        return cache.putIfAbsent(name.toLowerCase(), ResolveState.PENDING) == null;
     }
 }

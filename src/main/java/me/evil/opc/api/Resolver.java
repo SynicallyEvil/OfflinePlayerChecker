@@ -3,8 +3,6 @@ package me.evil.opc.api;
 import me.evil.opc.OPC;
 import org.bukkit.Bukkit;
 
-import java.util.function.Consumer;
-
 public class Resolver {
 
     private OPC opc;
@@ -13,22 +11,18 @@ public class Resolver {
         this.opc = opc;
     }
 
-    public void resolveAsync(
-            String username,
-            Consumer<Boolean> callback
-    ) {
-
-        // Cache first
-        Boolean cached = opc.getCache().get(username);
-        if (cached != null) {
-            callback.accept(cached);
+    public void resolveAsync(String username) {
+        if (!opc.getCache().markPendingIfAbsent(username)) {
             return;
         }
 
         Bukkit.getScheduler().runTaskAsynchronously(opc, () -> {
-            boolean result = MojangAPI.isValidJavaPlayer(username);
-            opc.getCache().put(username, result);
-            callback.accept(result);
+            boolean valid = MojangAPI.isValidJavaPlayer(username);
+
+            opc.getCache().put(
+                    username,
+                    valid ? ResolveState.TRUE : ResolveState.FALSE
+            );
         });
     }
 }

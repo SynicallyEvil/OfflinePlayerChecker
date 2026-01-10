@@ -2,6 +2,7 @@ package me.evil.opc.commands;
 
 import me.evil.opc.OPC;
 import me.evil.opc.api.MojangAPI;
+import me.evil.opc.api.ResolveState;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -29,18 +30,18 @@ public class CheckCommand implements CommandExecutor {
             return true;
         }
 
-        Boolean cached = plugin.getCache().get(username);
-        if (cached != null) {
-            sender.sendMessage("§aCached Result: §f" + cached);
-            return true;
+        ResolveState state = plugin.getCache().get(username);
+
+        if (state == null) {
+            plugin.getResolver().resolveAsync(username);
+            sender.sendMessage("unknown");
         }
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            boolean valid = MojangAPI.isValidJavaPlayer(username);
-            plugin.getCache().put(username, valid);
+        if (state == ResolveState.PENDING) {
+            sender.sendMessage("unknown");
+        }
 
-            sender.sendMessage("§aResult for " + username + ": §f" + valid);
-        });
+        sender.sendMessage(state == ResolveState.TRUE ? "true" : "false");
 
         return true;
     }

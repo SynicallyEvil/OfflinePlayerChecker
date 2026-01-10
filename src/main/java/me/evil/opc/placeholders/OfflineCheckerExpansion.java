@@ -3,12 +3,12 @@ package me.evil.opc.placeholders;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.evil.opc.OPC;
 import me.evil.opc.api.MojangAPI;
+import me.evil.opc.api.ResolveState;
 import org.bukkit.OfflinePlayer;
 
 public class OfflineCheckerExpansion extends PlaceholderExpansion {
 
     private final OPC plugin;
-    private boolean valid = false;
 
     public OfflineCheckerExpansion(OPC plugin) {
         this.plugin = plugin;
@@ -18,18 +18,21 @@ public class OfflineCheckerExpansion extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, String params) {
         String username = params;
 
-        Boolean cached = plugin.getCache().get(username);
-        if (cached != null) return cached.toString();
+        if(MojangAPI.isBedrockUsername(username))
+            return "false";
 
-        if (MojangAPI.isBedrockUsername(username)) return "false";
+        ResolveState state = plugin.getCache().get(username);
 
-        plugin.getResolver().resolveAsync(username, result -> {
-            this.valid = result;
-        });
+        if (state == null) {
+            plugin.getResolver().resolveAsync(username);
+            return "";
+        }
 
-        plugin.getCache().put(username, valid);
+        if (state == ResolveState.PENDING) {
+            return "";
+        }
 
-        return String.valueOf(valid);
+        return state == ResolveState.TRUE ? "true" : "false";
     }
 
     @Override public String getIdentifier() { return "opc"; }
